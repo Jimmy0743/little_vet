@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>萌宠医生 - 我是小小兽医</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <style>
+    body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 via-orange-50 to-yellow-50 h-screen overflow-hidden flex flex-col">
+
+  <!-- ============ 顶部导航 ============ -->
+  <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 flex-shrink-0">
+    <div class="flex items-center justify-between px-3 py-2 gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="profileBtn" class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white text-lg shadow hover:scale-110 transition flex-shrink-0" title="医生档案">👨‍⚕️</button>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold text-gray-800 leading-tight truncate">萌宠医生</h1>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span id="caseNo" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded-full font-semibold whitespace-nowrap">病例 #1</span>
+            <span id="modeBadge" class="text-[10px] px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-full font-semibold whitespace-nowrap">普通</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <div class="flex flex-col items-center px-2 py-0.5 bg-yellow-100 rounded-lg">
+          <span class="text-[10px] leading-none text-yellow-700">⭐</span>
+          <span id="scoreText" class="text-xs font-bold text-yellow-800 leading-tight">0</span>
+        </div>
+        <div class="flex flex-col items-center px-2 py-0.5 bg-green-100 rounded-lg">
+          <span class="text-[10px] leading-none text-green-700">✅</span>
+          <span id="curedText" class="text-xs font-bold text-green-800 leading-tight">0</span>
+        </div>
+        <div class="flex flex-col items-center px-2 py-0.5 bg-pink-100 rounded-lg">
+          <span class="text-[10px] leading-none text-pink-700">❤️</span>
+          <span id="livesText" class="text-xs font-bold text-pink-800 leading-tight">3</span>
+        </div>
+        <button id="resetBtn" class="p-1.5 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-500 transition" title="重新开始">
+          <i class="ri-restart-line"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 难度切换条 -->
+    <div class="flex justify-center gap-1 px-3 pb-2">
+      <button data-mode="easy" class="mode-btn flex-1 py-1 text-[11px] rounded-lg font-semibold text-gray-500 transition text-center">🌱简单</button>
+      <button data-mode="normal" class="mode-btn flex-1 py-1 text-[11px] rounded-lg font-semibold text-gray-500 transition text-center">🩺普通</button>
+      <button data-mode="hard" class="mode-btn flex-1 py-1 text-[11px] rounded-lg font-semibold text-gray-500 transition text-center">👑困难</button>
+    </div>
+
+    <!-- 步骤指示器 -->
+    <div class="flex items-center justify-center gap-1 px-3 pb-2">
+      <div id="step1" class="step-indicator flex-1 py-1 rounded-lg text-[10px] font-bold text-center bg-pink-500 text-white transition">1.简介</div>
+      <div class="w-4 h-0.5 bg-gray-300"></div>
+      <div id="step2" class="step-indicator flex-1 py-1 rounded-lg text-[10px] font-bold text-center bg-gray-200 text-gray-500 transition">2.检查</div>
+      <div class="w-4 h-0.5 bg-gray-300"></div>
+      <div id="step3" class="step-indicator flex-1 py-1 rounded-lg text-[10px] font-bold text-center bg-gray-200 text-gray-500 transition">3.诊断</div>
+      <div class="w-4 h-0.5 bg-gray-300"></div>
+      <div id="step4" class="step-indicator flex-1 py-1 rounded-lg text-[10px] font-bold text-center bg-gray-200 text-gray-500 transition">4.治疗</div>
+    </div>
+  </header>
+
+  <!-- ============ 主体游戏区域 ============ -->
+  <main id="gameScreen" class="flex-1 overflow-hidden px-3 py-3 relative">
+
+    <!-- 模块1: 病例简介 -->
+    <div id="module1" class="module-panel absolute inset-3 overflow-y-auto space-y-3">
+      <section class="bg-white rounded-2xl shadow overflow-hidden">
+        <div class="p-4 bg-gradient-to-br from-pink-200 to-orange-200 text-center relative">
+          <div id="petEmojiIntro" class="text-6xl leading-none mb-1">🐶</div>
+          <h2 id="petNameIntro" class="text-lg font-bold text-gray-800">小白</h2>
+          <p id="petInfoIntro" class="text-xs text-gray-600">金毛犬 · 3岁 · 雄性</p>
+        </div>
+        <div class="p-3 space-y-2">
+          <div>
+            <div class="flex justify-between text-[11px] text-gray-600 mb-0.5"><span>❤️ 健康</span><span id="healthTextIntro">80%</span></div>
+            <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div id="healthBarIntro" class="h-full bg-gradient-to-r from-pink-400 to-red-400 transition-all duration-500" style="width:80%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-gray-600 mb-0.5"><span>😊 心情</span><span id="moodTextIntro">焦虑</span></div>
+            <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div id="moodBarIntro" class="h-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all duration-500" style="width:40%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="px-3 pb-3">
+          <div class="text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1"><i class="ri-user-voice-line"></i> 主人主诉</div>
+          <div id="ownerComplaintIntro" class="p-2 bg-gray-50 rounded-lg text-[11px] text-gray-700 italic leading-snug">"医生，它最近总是..."</div>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl shadow p-3">
+        <h3 class="text-xs font-bold text-gray-700 mb-2 flex items-center gap-1"><i class="ri-eye-line text-pink-500"></i> 初步观察到的症状</h3>
+        <div id="symptomListIntro" class="flex flex-wrap gap-1.5"></div>
+      </section>
+
+      <div class="flex gap-2 pb-2">
+        <button id="startCheckBtn" class="flex-1 py-3 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl font-bold text-sm shadow hover:scale-[1.02] transition">开始检查 →</button>
+      </div>
+    </div>
+
+    <!-- 模块2: 检查工具 -->
+    <div id="module2" class="module-panel absolute inset-3 overflow-y-auto space-y-3 hidden">
+      <section class="bg-white rounded-2xl shadow p-3">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-xs font-bold text-gray-700 flex items-center gap-1"><i class="ri-stethoscope-line text-blue-500"></i> 医疗检查工具</h3>
+          <span class="text-[10px] px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full">点击使用</span>
+        </div>
+        <div id="toolGrid" class="grid grid-cols-3 gap-2"></div>
+      </section>
+
+      <div id="toolTip" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-pop">
+          <div id="toolTipHeader" class="p-4 text-white relative">
+            <button id="closeToolTip" class="absolute top-2 right-2 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition">✕</button>
+            <div class="flex items-center gap-3">
+              <div id="toolTipEmoji" class="text-4xl"></div>
+              <div>
+                <h3 id="toolTipTitle" class="text-base font-bold"></h3>
+                <p id="toolTipDesc" class="text-[11px] opacity-90 mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="text-[11px] font-bold text-gray-600 mb-1">检查结果</div>
+            <div id="toolTipResult" class="text-sm text-gray-800 leading-relaxed bg-gray-50 rounded-lg p-3"></div>
+            <div id="toolTipKeyHint" class="hidden mt-2 text-[11px] text-yellow-700 bg-yellow-50 rounded-lg px-2 py-1.5">⭐ 这是关键检查！发现了新症状</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pb-2">
+        <button id="toDiagnoseBtn" class="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm shadow hover:scale-[1.02] transition">下一步：选择诊断 →</button>
+      </div>
+    </div>
+
+    <!-- 模块3: 诊断选择 -->
+    <div id="module3" class="module-panel absolute inset-3 overflow-y-auto space-y-3 hidden">
+      <div class="bg-white rounded-xl shadow p-3 flex items-center gap-3">
+        <div id="petEmoji2" class="text-4xl"></div>
+        <div class="flex-1 min-w-0">
+          <div id="petName2" class="text-sm font-bold text-gray-800"></div>
+          <div id="petInfo2" class="text-[11px] text-gray-500"></div>
+        </div>
+        <div id="healthText2" class="text-[11px] text-pink-600 font-bold"></div>
+      </div>
+
+      <div class="relative">
+        <button id="clueToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-50 border border-yellow-200 rounded-xl text-left w-full hover:bg-yellow-100 transition">
+          <span class="text-sm">📋</span>
+          <span class="text-[11px] font-bold text-yellow-700">已发现线索</span>
+          <span id="clueCount" class="text-[10px] px-1.5 py-0.5 bg-yellow-200 text-yellow-800 rounded-full font-semibold">0</span>
+          <i class="ri-arrow-right-s-line text-yellow-400 ml-auto text-sm"></i>
+        </button>
+        <div id="cluePopup" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-yellow-200 rounded-2xl shadow-2xl p-3 animate-pop">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold text-yellow-700">📋 线索备忘录</span>
+            <button id="clueCloseBtn" class="w-5 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 text-xs">✕</button>
+          </div>
+          <div id="clueSummary" class="text-[11px] text-gray-600 leading-snug space-y-1.5"></div>
+        </div>
+      </div>
+
+      <section class="bg-white rounded-2xl shadow p-3">
+        <h3 class="text-xs font-bold text-gray-700 mb-2 flex items-center gap-1"><i class="ri-search-eye-line text-purple-500"></i> 选择诊断</h3>
+        <div id="diagnosisList" class="space-y-1.5"></div>
+      </section>
+
+      <div class="flex gap-2 pb-24">
+        <button id="toTreatmentBtn" disabled class="flex-1 py-3 bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl font-bold text-sm shadow hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed">下一步：选择治疗 →</button>
+      </div>
+    </div>
+
+    <!-- 模块4: 治疗选择 -->
+    <div id="module4" class="module-panel absolute inset-3 overflow-y-auto space-y-3 hidden">
+      <div class="bg-purple-50 rounded-xl p-3">
+        <div class="text-[11px] font-bold text-purple-700 mb-1">✅ 已选诊断</div>
+        <div id="selectedDiagText" class="text-sm font-bold text-gray-800"></div>
+      </div>
+
+      <section class="bg-white rounded-2xl shadow p-3">
+        <h3 class="text-xs font-bold text-gray-700 mb-2 flex items-center gap-1"><i class="ri-medicine-bottle-line text-rose-500"></i> 选择治疗方案</h3>
+        <div id="treatmentList" class="space-y-1.5"></div>
+      </section>
+
+      <div class="flex gap-2 pb-2">
+        <button id="confirmBtn" disabled class="flex-1 py-3 bg-gradient-to-r from-pink-500 to-orange-500 text-white rounded-xl font-bold text-sm shadow hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100">🩺 提交诊断方案</button>
+        <button id="skipBtn" class="px-4 py-3 text-xs text-gray-500 bg-gray-100 hover:bg-gray-200 rounded-xl transition whitespace-nowrap" title="跳过">⏭️</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ 结果横幅 ============ -->
+  <div id="resultBanner" class="hidden fixed bottom-4 z-40 mx-3 rounded-2xl shadow-2xl overflow-hidden animate-slide-up sm:mx-0 sm:right-4 sm:left-auto sm:w-[420px]">
+    <div id="resultBannerInner" class="p-4 text-white relative">
+      <div class="flex items-start gap-3">
+        <div id="resultEmoji" class="text-4xl flex-shrink-0">🎉</div>
+        <div class="flex-1 min-w-0">
+          <h3 id="resultTitle" class="text-base font-extrabold drop-shadow">完美治愈！</h3>
+          <p id="resultSubtitle" class="text-xs opacity-95 mt-0.5 leading-snug">小白已经康复啦~</p>
+          <div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">
+            <div class="bg-white/20 backdrop-blur rounded-lg px-2 py-1">
+              <div class="opacity-80 text-[10px]">正确诊断</div>
+              <div id="correctDiagnosisText" class="font-bold truncate">-</div>
+            </div>
+            <div class="bg-white/20 backdrop-blur rounded-lg px-2 py-1">
+              <div class="opacity-80 text-[10px]">正确治疗</div>
+              <div id="correctTreatmentText" class="font-bold truncate">-</div>
+            </div>
+          </div>
+          <p id="resultExplain" class="text-[11px] bg-white/15 backdrop-blur rounded-lg p-2 mt-2 leading-snug">💡 ...</p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <div id="rewardText" class="text-xl font-extrabold drop-shadow">+0⭐</div>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-2">
+        <div class="flex-1 h-1 bg-white/30 rounded-full overflow-hidden">
+          <div id="autoNextBar" class="h-full bg-white rounded-full" style="width:0%"></div>
+        </div>
+        <button id="nextCaseBtn" class="flex-shrink-0 w-7 h-7 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition text-sm font-bold">→</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 游戏结束弹窗 ============ -->
+  <div id="gameOverBanner" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-t-3xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up">
+      <div class="p-6 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white text-center">
+        <div class="text-5xl mb-2">🏆</div>
+        <h3 class="text-xl font-extrabold">今日工作结束</h3>
+        <p id="endingTitle" class="text-xs opacity-95 mt-1">辛苦啦，亲爱的兽医！</p>
+      </div>
+      <div class="p-6 grid grid-cols-3 gap-3 text-center">
+        <div class="bg-pink-50 rounded-xl py-3">
+          <div id="finalScore" class="text-2xl font-bold text-pink-600">0</div>
+          <div class="text-[10px] text-gray-500">总积分</div>
+        </div>
+        <div class="bg-green-50 rounded-xl py-3">
+          <div id="finalCured" class="text-2xl font-bold text-green-600">0</div>
+          <div class="text-[10px] text-gray-500">治愈</div>
+        </div>
+        <div class="bg-yellow-50 rounded-xl py-3">
+          <div id="finalRank" class="text-lg font-bold text-yellow-700">-</div>
+          <div class="text-[10px] text-gray-500">称号</div>
+        </div>
+      </div>
+      <div class="px-6 pb-8">
+        <button id="restartBtn" class="w-full py-3 bg-gradient-to-r from-pink-500 to-orange-500 text-white rounded-xl font-bold shadow-lg hover:scale-[1.02] transition">🔄 再玩一次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 技能设置弹窗 ============ -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end justify-center sm:items-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white relative flex-shrink-0">
+        <button id="closeProfileBtn" class="absolute top-3 right-3 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center text-white transition">✕</button>
+        <div class="flex items-center gap-3">
+          <div id="doctorAvatarDisplay" class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-4xl shadow">👨‍⚕️</div>
+          <div>
+            <div id="doctorNameDisplay" class="text-base font-extrabold">我的医生</div>
+            <div id="doctorTitleDisplay" class="text-[11px] opacity-90 mt-0.5">🐾 实习兽医</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="flex justify-between text-[10px] opacity-80 mb-1"><span>综合技能</span><span id="totalSkillText">Lv.1</span></div>
+          <div class="h-1.5 bg-white/30 rounded-full overflow-hidden">
+            <div id="totalSkillBar" class="h-full bg-white rounded-full transition-all duration-500" style="width:10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex border-b border-gray-100 flex-shrink-0">
+        <button class="profile-tab flex-1 py-2.5 text-[11px] font-bold text-purple-600 border-b-2 border-purple-500 transition" data-tab="info">👤 基本信息</button>
+        <button class="profile-tab flex-1 py-2.5 text-[11px] font-semibold text-gray-400 border-b-2 border-transparent transition" data-tab="avatar">🎭 头像</button>
+        <button class="profile-tab flex-1 py-2.5 text-[11px] font-semibold text-gray-400 border-b-2 border-transparent transition" data-tab="skill">⚡ 技能</button>
+        <button class="profile-tab flex-1 py-2.5 text-[11px] font-semibold text-gray-400 border-b-2 border-transparent transition" data-tab="influence">🌟 影响力</button>
+      </div>
+
+      <div class="overflow-hidden flex-1">
+        <!-- Tab: 基本信息 -->
+        <div id="profileTabInfo" class="profile-tab-panel px-4 pt-4 pb-3 space-y-4">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600 block mb-1.5">医生名字</label>
+            <input id="doctorNameInput" type="text" maxlength="10" placeholder="给自己起个名字吧~" class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-pink-400 transition" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600 block mb-1.5">当前头像</label>
+            <button id="goAvatarTab" class="flex items-center gap-3 w-full px-3 py-2.5 bg-gray-50 hover:bg-purple-50 border border-gray-200 hover:border-purple-300 rounded-xl transition">
+              <div id="avatarPreviewInfo" class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-2xl">👨‍⚕️</div>
+              <span class="text-xs text-gray-500">点击更换头像</span>
+              <i class="ri-arrow-right-s-line text-gray-400 ml-auto"></i>
+            </button>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600 block mb-1.5">技能概览</label>
+            <button id="goSkillTab" class="flex items-center gap-3 w-full px-3 py-2.5 bg-gray-50 hover:bg-purple-50 border border-gray-200 hover:border-purple-300 rounded-xl transition">
+              <div class="flex-1 text-left">
+                <div class="text-xs font-bold text-gray-700" id="skillOverviewText">尚未分配技能点</div>
+                <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden mt-1.5">
+                  <div id="skillOverviewBar" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+              <i class="ri-arrow-right-s-line text-gray-400 ml-2 flex-shrink-0"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: 头像选择 -->
+        <div id="profileTabAvatar" class="profile-tab-panel hidden px-4 pt-4 pb-3">
+          <div class="text-[11px] text-gray-500 mb-3">选择你喜欢的医生头像</div>
+          <div id="avatarGrid" class="grid grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Tab: 技能分配 -->
+        <div id="profileTabSkill" class="profile-tab-panel hidden px-4 pt-4 pb-3">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[11px] text-gray-500">分配技能点强化你的医术</div>
+            <span class="text-[11px] px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full font-bold">剩余 <span id="remainSkillPts">5</span> 点</span>
+          </div>
+          <div class="space-y-1" id="skillList"></div>
+        </div>
+
+        <!-- Tab: 影响力 -->
+        <div id="profileTabInfluence" class="profile-tab-panel hidden px-4 pt-4 pb-3 space-y-4">
+          <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-4 border border-yellow-100">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-9 h-9 rounded-xl bg-yellow-100 flex items-center justify-center text-xl">⭐</div>
+              <div>
+                <div class="text-xs font-bold text-gray-800">声誉</div>
+                <div id="reputationTitle" class="text-[10px] text-yellow-600 font-semibold">无名小卒</div>
+              </div>
+              <div class="ml-auto text-right">
+                <div id="reputationValue" class="text-lg font-extrabold text-yellow-600">0</div>
+                <div class="text-[10px] text-gray-400">/ 1000</div>
+              </div>
+            </div>
+            <div class="h-2 bg-yellow-100 rounded-full overflow-hidden">
+              <div id="reputationBar" class="h-full bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full transition-all duration-700" style="width:0%"></div>
+            </div>
+            <div class="mt-2 text-[10px] text-gray-500 leading-snug" id="reputationDesc">完成更多诊疗来提升你的声誉吧！</div>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-4 border border-emerald-100">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">💰</div>
+              <div>
+                <div class="text-xs font-bold text-gray-800">财富</div>
+                <div id="wealthTitle" class="text-[10px] text-emerald-600 font-semibold">贫困兽医</div>
+              </div>
+              <div class="ml-auto text-right">
+                <div id="wealthValue" class="text-lg font-extrabold text-emerald-600">0</div>
+                <div class="text-[10px] text-gray-400">金币</div>
+              </div>
+            </div>
+            <div class="h-2 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="wealthBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full transition-all duration-700" style="width:0%"></div>
+            </div>
+            <div class="mt-2 text-[10px] text-gray-500 leading-snug" id="wealthDesc">每次成功治疗都会获得诊费收入！</div>
+          </div>
+
+          <div class="bg-gray-50 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-bold text-gray-600 mb-2">📋 每次诊疗收益</div>
+            <div class="flex items-center gap-2 text-[11px] text-gray-600"><span class="w-2 h-2 rounded-full bg-green-400 flex-shrink-0"></span><span>完美治愈：<span class="font-bold text-green-600">+10声誉 / +50💰</span></span></div>
+            <div class="flex items-center gap-2 text-[11px] text-gray-600"><span class="w-2 h-2 rounded-full bg-yellow-400 flex-shrink-0"></span><span>诊断正确治疗错误：<span class="font-bold text-yellow-600">+3声誉 / +15💰</span></span></div>
+            <div class="flex items-center gap-2 text-[11px] text-gray-600"><span class="w-2 h-2 rounded-full bg-red-400 flex-shrink-0"></span><span>诊断失误：<span class="font-bold text-red-500">-5声誉</span></span></div>
+            <div class="flex items-center gap-2 text-[11px] text-gray-500 mt-1 pt-1 border-t border-gray-200"><span class="text-[10px]">💡 困难模式收益 ×1.5，简单模式收益 ×0.6</span></div>
+          </div>
+        </div>
+
+        <div class="px-4 pb-5 pt-2">
+          <button id="saveProfileBtn" class="w-full py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold shadow hover:scale-[1.02] transition">💾 保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示气泡 -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-gray-800 text-white rounded-full shadow-xl text-xs whitespace-nowrap"></div>
+
+  <!-- 页脚 -->
+  <footer class="flex-shrink-0 text-center py-2 text-[10px] text-gray-400 bg-gradient-to-br from-pink-50 via-orange-50 to-yellow-50">
+    由 <a href="https://with.woa.com/" style="color: #8A2BE2;" target="_blank">With</a> 通过自然语言生成
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
